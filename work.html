@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WORK - LEE NAYEON</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- GSAP & ScrollTrigger -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    
+    <!-- 폰트: Pretendard -->
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+    
+    <style>
+        body {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+            background-color: #050505;
+            color: #ffffff;
+            cursor: none;
+            overflow-x: hidden;
+        }
+
+        /* 커스텀 커서 - 별 모양 */
+        #cursor {
+            position: fixed;
+            top: 0; left: 0;
+            width: 24px; height: 24px;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            mix-blend-mode: exclusion;
+            transition: width 0.3s cubic-bezier(0.23, 1, 0.32, 1), height 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        
+        /* 별 모양 만들기 */
+        #cursor::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100%;
+            height: 100%;
+            background: #ff0000;
+            clip-path: polygon(
+                50% 0%, 
+                61% 35%, 
+                98% 35%, 
+                68% 57%, 
+                79% 91%, 
+                50% 70%, 
+                21% 91%, 
+                32% 57%, 
+                2% 35%, 
+                39% 35%
+            );
+            transition: background 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        
+        #cursor.hovered {
+            width: 80px;
+            height: 80px;
+        }
+        #cursor.hovered::before {
+            background: #ffffff;
+        }
+
+        /* 네비게이션 아이템 */
+        .nav-item {
+            position: relative;
+            padding: 4px 12px;
+            overflow: hidden;
+            transition: color 0.3s;
+            display: inline-block;
+        }
+        .nav-item::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: #ffffff; 
+            transform: scaleX(0);
+            transform-origin: right;
+            transition: transform 0.3s cubic-bezier(0.19, 1, 0.22, 1);
+            z-index: -1;
+        }
+        .nav-item:hover::before {
+            transform: scaleX(1);
+            transform-origin: left;
+        }
+        .nav-item:hover {
+            color: #000000;
+        }
+
+        /* 작은 썸네일 목록 레이아웃 */
+        .work-list {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        @media (min-width: 768px) {
+            .work-list {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 3rem;
+            }
+        }
+        @media (min-width: 1024px) {
+            .work-list {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .work-item {
+            opacity: 0;
+            transform: translateY(20px);
+            text-decoration: none;
+            color: inherit;
+        }
+        .work-item.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .work-thumbnail {
+            width: 100%;
+            aspect-ratio: 16/9;
+            object-fit: cover;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+            cursor: pointer;
+        }
+        .work-item:hover .work-thumbnail {
+            transform: scale(1.05);
+            border-color: #ff0000;
+        }
+
+        .work-info {
+            margin-top: 1rem;
+            position: relative;
+        }
+        .work-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.25rem;
+            transition: color 0.3s;
+        }
+        .work-item:hover .work-title {
+            color: #ff0000;
+        }
+        .work-category {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            opacity: 0.6;
+            text-transform: uppercase;
+            transition: opacity 0.3s;
+        }
+        
+        /* 소제목 호버 인터랙션 */
+        .work-subtitle {
+            position: absolute;
+            top: 0;
+            left: 0;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.875rem;
+            color: #ff0000;
+            opacity: 0;
+            transform: translateY(-10px);
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+            pointer-events: none;
+        }
+        .work-item:hover .work-subtitle {
+            opacity: 1;
+            transform: translateY(-20px);
+        }
+        .work-item:hover .work-category {
+            opacity: 0.3;
+        }
+
+        /* 카테고리 탭 */
+        .category-tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 3rem;
+            flex-wrap: wrap;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 1rem;
+        }
+        .category-tab {
+            padding: 0.5rem 1.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            background: transparent;
+            color: white;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+        }
+        .category-tab:hover {
+            border-color: #ff0000;
+            color: #ff0000;
+        }
+        .category-tab.active {
+            background: #ff0000;
+            border-color: #ff0000;
+            color: #000;
+        }
+
+        /* 카테고리 헤더 */
+        .category-header {
+            margin-bottom: 3rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 2px solid #ff0000;
+        }
+        .category-header h3 {
+            font-size: 3rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.5rem;
+        }
+        .category-header p {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.875rem;
+            opacity: 0.6;
+            line-height: 1.6;
+        }
+
+        /* 메뉴 숨기기 */
+        #main-nav.hidden {
+            transform: translateX(100%);
+        }
+        
+        #nav-toggle {
+            transition: opacity 0.3s;
+        }
+
+        ::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body class="selection:bg-red-600 selection:text-white">
+
+    <div id="cursor" class="hidden md:block"></div>
+
+    <!-- 메뉴 토글 버튼 (항상 보이도록 nav 밖에 배치) -->
+    <button id="nav-toggle" class="fixed top-8 right-8 z-50 cursor-target pointer-events-auto mix-blend-difference">
+        <i data-lucide="menu" class="w-6 h-6 text-white"></i>
+    </button>
+
+    <!-- 네비게이션 -->
+    <nav id="main-nav" class="fixed top-0 right-0 h-full z-50 p-8 flex flex-col items-end justify-between mix-blend-difference transition-transform duration-500 ease-in-out">
+        
+        <!-- 로고 -->
+        <div class="fixed top-8 left-8 pointer-events-auto mix-blend-difference z-50">
+            <a href="index.html" class="cursor-target font-bold text-lg border border-white px-3 py-1 rounded-full hover:bg-white hover:text-black transition-colors">
+                LN©
+            </a>
+        </div>
+
+        <!-- 메인 메뉴 -->
+        <div class="pointer-events-auto flex flex-col items-end gap-4 mt-12 w-64">
+            <!-- WORK (대주제) & 소주제 드롭다운 -->
+            <div class="flex flex-col items-end group relative w-full">
+                <!-- WORK 버튼 -->
+                <a href="work.html" class="nav-item cursor-target text-4xl font-black uppercase text-red-500 mb-2">
+                    WORK
+                </a>
+                
+                <!-- 소주제 (Hover 시 등장) -->
+                <div class="flex flex-col items-end gap-2 overflow-hidden max-h-0 opacity-0 transition-all duration-500 group-hover:max-h-64 group-hover:opacity-100 pr-2">
+                    <a href="work.html?filter=film" class="text-sm font-mono hover:text-red-500 cursor-target transition-colors text-right">
+                        Film / Motion
+                    </a>
+                    <a href="work.html?filter=uxui" class="text-sm font-mono hover:text-red-500 cursor-target transition-colors text-right">
+                        UX / UI
+                    </a>
+                    <a href="work.html?filter=graphic" class="text-sm font-mono hover:text-red-500 cursor-target transition-colors text-right">
+                        Graphic / Brand
+                    </a>
+                </div>
+            </div>
+            
+            <a href="about.html" class="nav-item cursor-target text-3xl font-bold uppercase">ABOUT</a>
+            <a href="archive.html" class="nav-item cursor-target text-3xl font-bold uppercase">ARCHIVE</a>
+            <a href="index.html#contact" class="nav-item cursor-target text-3xl font-bold uppercase">CONTACT</a>
+        </div>
+
+        <div class="text-xs font-mono text-right opacity-50 pointer-events-none">
+            WORK<br>ARCHIVE
+        </div>
+    </nav>
+
+    <main class="pt-32 pb-40 px-4 md:px-12">
+        <!-- 헤더 -->
+        <div class="border-t border-white mb-12 pt-4 flex justify-between items-end max-w-1400 mx-auto">
+            <h1 class="text-4xl md:text-6xl font-bold tracking-tighter">WORK</h1>
+            <span class="text-sm font-mono text-red-500">[ ARCHIVE ]</span>
+        </div>
+
+        <!-- 소주제 탭 -->
+        <div class="category-tabs max-w-1400 mx-auto">
+            <button class="category-tab active cursor-target" onclick="filterWorks('all')" data-category="all">
+                ALL
+            </button>
+            <button class="category-tab cursor-target" onclick="filterWorks('film')" data-category="film">
+                FILM / MOTION
+            </button>
+            <button class="category-tab cursor-target" onclick="filterWorks('uxui')" data-category="uxui">
+                UX / UI
+            </button>
+            <button class="category-tab cursor-target" onclick="filterWorks('graphic')" data-category="graphic">
+                GRAPHIC / BRAND
+            </button>
+        </div>
+
+        <!-- 카테고리 헤더 -->
+        <div class="category-header max-w-1400 mx-auto" id="category-header" style="display: none;">
+            <h3 id="category-title"></h3>
+            <p id="category-desc"></p>
+        </div>
+
+        <!-- 작은 썸네일 목록 -->
+        <div class="work-list" id="work-list">
+            
+            <!-- Item 1 -->
+            <a href="work-detail.html" class="work-item cursor-target block" data-category="film">
+                <img src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=2000" alt="Neural Dreams" class="work-thumbnail">
+                <div class="work-info">
+                    <div class="work-subtitle">AI-GENERATED CINEMATIC EXPERIENCE</div>
+                    <h3 class="work-title">Neural Dreams</h3>
+                    <span class="work-category">FILM / MOTION</span>
+                </div>
+            </a>
+
+            <!-- Item 2 -->
+            <a href="work-detail.html" class="work-item cursor-target block" data-category="graphic">
+                <img src="https://images.unsplash.com/photo-1633167606207-d840b5070fc2?q=80&w=2000" alt="Reactive Particles" class="work-thumbnail">
+                <div class="work-info">
+                    <div class="work-subtitle">INTERACTIVE PARTICLE SYSTEM</div>
+                    <h3 class="work-title">Reactive Particles</h3>
+                    <span class="work-category">GRAPHIC / INTERACTIVE</span>
+                </div>
+            </a>
+
+            <!-- Item 3 -->
+            <a href="work-detail.html" class="work-item cursor-target block" data-category="uxui">
+                <img src="https://images.unsplash.com/photo-1550751827-4bd374c3f58b?q=80&w=2000" alt="Symbiosis UI" class="work-thumbnail">
+                <div class="work-info">
+                    <div class="work-subtitle">HUMAN-AI INTERFACE DESIGN</div>
+                    <h3 class="work-title">Symbiosis UI</h3>
+                    <span class="work-category">UX / UI SYSTEM</span>
+                </div>
+            </a>
+
+            <!-- Item 4 -->
+            <a href="work-detail.html" class="work-item cursor-target block" data-category="graphic">
+                <img src="https://images.unsplash.com/photo-1614850523459-c2f4c699c52e?q=80&w=2000" alt="Data Sculpture" class="work-thumbnail">
+                <div class="work-info">
+                    <div class="work-subtitle">VISUALIZING DATA AS ART</div>
+                    <h3 class="work-title">Data Sculpture</h3>
+                    <span class="work-category">GRAPHIC / BRANDING</span>
+                </div>
+            </a>
+
+            <!-- Item 5 -->
+            <a href="work-detail.html" class="work-item cursor-target block" data-category="film">
+                <img src="https://images.unsplash.com/photo-1506815446349-5eb866848813?q=80&w=2000" alt="Void Signals" class="work-thumbnail">
+                <div class="work-info">
+                    <div class="work-subtitle">EXPERIMENTAL FILM PROJECT</div>
+                    <h3 class="work-title">Void Signals</h3>
+                    <span class="work-category">FILM / EXPERIMENTAL</span>
+                </div>
+            </a>
+
+            <!-- Item 6 -->
+            <a href="work-detail.html" class="work-item cursor-target block" data-category="uxui">
+                <img src="https://images.unsplash.com/photo-1557682250-33bd709cbe85?q=80&w=2000" alt="Interface Design" class="work-thumbnail">
+                <div class="work-info">
+                    <div class="work-subtitle">MINIMALIST UI SYSTEM</div>
+                    <h3 class="work-title">Interface Design</h3>
+                    <span class="work-category">UX / UI</span>
+                </div>
+            </a>
+
+            <!-- Item 7 - Calendar Series -->
+            <a href="calendar-detail.html" class="work-item cursor-target block" data-category="graphic">
+                <img src="https://images.unsplash.com/photo-1557683311-eac922147aa6?q=80&w=2000" alt="2026 Calendar Series" class="work-thumbnail">
+                <div class="work-info">
+                    <div class="work-subtitle">12-MONTH CALENDAR SERIES</div>
+                    <h3 class="work-title">2026 Calendar</h3>
+                    <span class="work-category">GRAPHIC / BRAND</span>
+                </div>
+            </a>
+
+            <!-- Item 8 -->
+            <a href="work-detail.html" class="work-item cursor-target block" data-category="film">
+                <img src="https://images.unsplash.com/photo-1557682257-2f9c37a3a5dd?q=80&w=2000" alt="Motion Graphics" class="work-thumbnail">
+                <div class="work-info">
+                    <div class="work-subtitle">DYNAMIC MOTION DESIGN</div>
+                    <h3 class="work-title">Motion Graphics</h3>
+                    <span class="work-category">FILM / MOTION</span>
+                </div>
+            </a>
+
+            <!-- Item 9 -->
+            <a href="work-detail.html" class="work-item cursor-target block" data-category="uxui">
+                <img src="https://images.unsplash.com/photo-1557683304-673a23048d34?q=80&w=2000" alt="Digital Experience" class="work-thumbnail">
+                <div class="work-info">
+                    <div class="work-subtitle">IMMERSIVE WEB EXPERIENCE</div>
+                    <h3 class="work-title">Digital Experience</h3>
+                    <span class="work-category">UX / UI</span>
+                </div>
+            </a>
+
+        </div>
+    </main>
+
+    <script>
+        lucide.createIcons();
+        gsap.registerPlugin(ScrollTrigger);
+
+        // 커서 로직 - 안정적인 hover 상태 관리
+        const cursor = document.getElementById('cursor');
+        const targets = document.querySelectorAll('.cursor-target');
+        let mouseX = 0, mouseY = 0;
+        let cursorX = 0, cursorY = 0;
+        let hoverCount = 0; // hover 상태 카운터
+
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+        });
+
+        function animateCursor() {
+            cursorX += (mouseX - cursorX) * 0.15;
+            cursorY += (mouseY - cursorY) * 0.15;
+            
+            cursor.style.left = cursorX + 'px';
+            cursor.style.top = cursorY + 'px';
+            
+            requestAnimationFrame(animateCursor);
+        }
+        animateCursor();
+
+        // hover 상태를 카운터로 관리하여 안정적으로 유지
+        targets.forEach(target => {
+            target.addEventListener('mouseenter', () => {
+                hoverCount++;
+                if (hoverCount > 0) {
+                    cursor.classList.add('hovered');
+                }
+            });
+            target.addEventListener('mouseleave', () => {
+                hoverCount--;
+                if (hoverCount <= 0) {
+                    hoverCount = 0; // 음수 방지
+                    cursor.classList.remove('hovered');
+                }
+            });
+        });
+
+        // WORK 필터링
+        function filterWorks(category) {
+            const items = document.querySelectorAll('.work-item');
+            const categoryHeader = document.getElementById('category-header');
+            const categoryTitle = document.getElementById('category-title');
+            const categoryDesc = document.getElementById('category-desc');
+            const tabs = document.querySelectorAll('.category-tab');
+
+            // 탭 활성화
+            tabs.forEach(tab => {
+                if (tab.getAttribute('data-category') === category) {
+                    tab.classList.add('active');
+                } else {
+                    tab.classList.remove('active');
+                }
+            });
+
+            if (category === 'all') {
+                categoryHeader.style.display = 'none';
+                
+                items.forEach((item, index) => {
+                    if (item.getAttribute('data-category')) {
+                        gsap.to(item, {
+                            opacity: 1,
+                            y: 0,
+                            duration: 0.5,
+                            delay: index * 0.05,
+                            onComplete: () => item.classList.add('visible')
+                        });
+                    }
+                });
+            } else {
+                categoryHeader.style.display = 'block';
+
+                // 카테고리 정보
+                const categoryInfo = {
+                    'film': {
+                        title: 'FILM / MOTION',
+                        desc: 'Moving images that capture emotion and narrative through motion design and cinematography.'
+                    },
+                    'uxui': {
+                        title: 'UX / UI',
+                        desc: 'User-centered design systems and interactive experiences that bridge human and digital interfaces.'
+                    },
+                    'graphic': {
+                        title: 'GRAPHIC / BRAND',
+                        desc: 'Visual identity and brand systems that communicate through typography, color, and form.'
+                    }
+                };
+
+                if (categoryInfo[category]) {
+                    categoryTitle.innerText = categoryInfo[category].title;
+                    categoryDesc.innerText = categoryInfo[category].desc;
+                }
+
+                // 필터링
+                items.forEach((item, index) => {
+                    if (item.getAttribute('data-category') === category) {
+                        item.style.display = 'block';
+                        gsap.fromTo(item, 
+                            { opacity: 0, y: 20 },
+                            { 
+                                opacity: 1, 
+                                y: 0, 
+                                duration: 0.5, 
+                                delay: index * 0.05,
+                                onComplete: () => item.classList.add('visible')
+                            }
+                        );
+                    } else {
+                        gsap.to(item, {
+                            opacity: 0,
+                            y: -20,
+                            duration: 0.3,
+                            onComplete: () => {
+                                item.style.display = 'none';
+                                item.classList.remove('visible');
+                            }
+                        });
+                    }
+                });
+            }
+        }
+
+        // URL 파라미터에서 필터 읽기
+        function getUrlParameter(name) {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get(name);
+        }
+
+        // 메뉴 숨기기/보이기
+        const mainNav = document.getElementById('main-nav');
+        const navToggle = document.getElementById('nav-toggle');
+        let navHidden = false;
+
+        navToggle.addEventListener('click', () => {
+            navHidden = !navHidden;
+            if (navHidden) {
+                mainNav.classList.add('hidden');
+                navToggle.innerHTML = '<i data-lucide="x" class="w-6 h-6 text-white"></i>';
+            } else {
+                mainNav.classList.remove('hidden');
+                navToggle.innerHTML = '<i data-lucide="menu" class="w-6 h-6 text-white"></i>';
+            }
+            lucide.createIcons();
+        });
+
+        // 초기 로드 시 필터 적용
+        window.addEventListener('load', () => {
+            const filterParam = getUrlParameter('filter');
+            
+            if (filterParam && ['film', 'uxui', 'graphic'].includes(filterParam)) {
+                // 필터 파라미터가 있으면 해당 필터 적용
+                setTimeout(() => {
+                    filterWorks(filterParam);
+                }, 300);
+            } else {
+                // 필터 파라미터가 없으면 모든 아이템 표시
+                const items = document.querySelectorAll('.work-item');
+                items.forEach((item, index) => {
+                    gsap.fromTo(item,
+                        { opacity: 0, y: 20 },
+                        {
+                            opacity: 1,
+                            y: 0,
+                            duration: 0.6,
+                            delay: index * 0.05,
+                            ease: 'power2.out',
+                            onComplete: () => item.classList.add('visible')
+                        }
+                    );
+                });
+            }
+        });
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ABOUT - LEE NAYEON</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- GSAP & ScrollTrigger -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    
+    <!-- 폰트: Pretendard -->
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+    
+    <style>
+        body {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+            background-color: #050505;
+            color: #ffffff;
+            cursor: none;
+            overflow-x: hidden;
+        }
+
+        /* 커스텀 커서 - 별 모양 */
+        #cursor {
+            position: fixed;
+            top: 0; left: 0;
+            width: 24px; height: 24px;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            mix-blend-mode: exclusion;
+            transition: width 0.3s cubic-bezier(0.23, 1, 0.32, 1), height 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        
+        /* 별 모양 만들기 */
+        #cursor::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100%;
+            height: 100%;
+            background: #ff0000;
+            clip-path: polygon(
+                50% 0%, 
+                61% 35%, 
+                98% 35%, 
+                68% 57%, 
+                79% 91%, 
+                50% 70%, 
+                21% 91%, 
+                32% 57%, 
+                2% 35%, 
+                39% 35%
+            );
+            transition: background 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        
+        #cursor.hovered {
+            width: 80px;
+            height: 80px;
+        }
+        #cursor.hovered::before {
+            background: #ffffff;
+        }
+
+        /* 네비게이션 아이템 */
+        .nav-item {
+            position: relative;
+            padding: 4px 12px;
+            overflow: hidden;
+            transition: color 0.3s;
+            display: inline-block;
+        }
+        .nav-item::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: #ffffff; 
+            transform: scaleX(0);
+            transform-origin: right;
+            transition: transform 0.3s cubic-bezier(0.19, 1, 0.22, 1);
+            z-index: -1;
+        }
+        .nav-item:hover::before {
+            transform: scaleX(1);
+            transform-origin: left;
+        }
+        .nav-item:hover {
+            color: #000000;
+        }
+
+        /* 메뉴 숨기기 */
+        #main-nav.hidden {
+            transform: translateX(100%);
+        }
+        
+        #nav-toggle {
+            transition: opacity 0.3s;
+        }
+
+        ::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body class="selection:bg-red-600 selection:text-white">
+
+    <div id="cursor" class="hidden md:block"></div>
+
+    <!-- 메뉴 토글 버튼 -->
+    <button id="nav-toggle" class="fixed top-8 right-8 z-50 cursor-target pointer-events-auto mix-blend-difference">
+        <i data-lucide="menu" class="w-6 h-6 text-white"></i>
+    </button>
+
+    <!-- 네비게이션 -->
+    <nav id="main-nav" class="fixed top-0 right-0 h-full z-50 p-8 flex flex-col items-end justify-between mix-blend-difference transition-transform duration-500 ease-in-out">
+        
+        <!-- 로고 -->
+        <div class="fixed top-8 left-8 pointer-events-auto mix-blend-difference z-50">
+            <a href="index.html" class="cursor-target font-bold text-lg border border-white px-3 py-1 rounded-full hover:bg-white hover:text-black transition-colors">
+                LN©
+            </a>
+        </div>
+
+        <!-- 메인 메뉴 -->
+        <div class="pointer-events-auto flex flex-col items-end gap-4 mt-12 w-64">
+            <!-- WORK (대주제) & 소주제 드롭다운 -->
+            <div class="flex flex-col items-end group relative w-full">
+                <!-- WORK 버튼 -->
+                <a href="work.html" class="nav-item cursor-target text-4xl font-black uppercase text-red-500 mb-2">
+                    WORK
+                </a>
+                
+                <!-- 소주제 (Hover 시 등장) -->
+                <div class="flex flex-col items-end gap-2 overflow-hidden max-h-0 opacity-0 transition-all duration-500 group-hover:max-h-64 group-hover:opacity-100 pr-2">
+                    <a href="work.html?filter=film" class="text-sm font-medium hover:text-red-500 cursor-target transition-colors text-right">
+                        Film / Motion
+                    </a>
+                    <a href="work.html?filter=uxui" class="text-sm font-medium hover:text-red-500 cursor-target transition-colors text-right">
+                        UX / UI
+                    </a>
+                    <a href="work.html?filter=graphic" class="text-sm font-medium hover:text-red-500 cursor-target transition-colors text-right">
+                        Graphic / Brand
+                    </a>
+                </div>
+            </div>
+            
+            <a href="about.html" class="nav-item cursor-target text-3xl font-bold uppercase">ABOUT</a>
+            <a href="archive.html" class="nav-item cursor-target text-3xl font-bold uppercase">ARCHIVE</a>
+            <a href="index.html#contact" class="nav-item cursor-target text-3xl font-bold uppercase">CONTACT</a>
+        </div>
+
+        <div class="text-xs font-medium text-right opacity-50 pointer-events-none">
+            ABOUT
+        </div>
+    </nav>
+
+    <main class="pt-32 pb-40 px-4 md:px-12 max-w-6xl mx-auto">
+        
+        <!-- 헤더 -->
+        <div class="border-t border-white mb-16 pt-4">
+            <h1 class="text-4xl md:text-6xl font-bold tracking-tighter mb-4">ABOUT</h1>
+            <p class="text-sm font-bold text-red-500 tracking-widest">[ PROFILE ]</p>
+        </div>
+
+        <!-- 프로필 섹션 -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-12 mb-20">
+            <!-- 기본 정보 (이미지 영역 제거됨) -->
+            <div class="md:col-span-2 space-y-6">
+                <div>
+                    <!-- 이름 수정 -->
+                    <h2 class="text-3xl md:text-5xl font-bold mb-4">이나연</h2>
+                    <p class="text-lg opacity-80 mb-6">
+                        Visual Architect & AI Integrated Designer
+                    </p>
+                </div>
+
+                <div class="space-y-4 text-sm font-medium">
+                    <div>
+                        <span class="text-red-500 font-bold">[ EDUCATION ]</span>
+                        <!-- 학력 수정 -->
+                        <p class="mt-2 opacity-80">국민대학교 재학</p>
+                    </div>
+                    <div>
+                        <span class="text-red-500 font-bold">[ LOCATION ]</span>
+                        <p class="mt-2 opacity-80">Seoul, South Korea</p>
+                    </div>
+                    <div>
+                        <span class="text-red-500 font-bold">[ AVAILABLE ]</span>
+                        <p class="mt-2 opacity-80">Freelance & Collaboration</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- STATEMENT 섹션 삭제됨 -->
+
+        <!-- 스킬 & 툴 -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-12 mb-20">
+            <div>
+                <h3 class="text-2xl font-bold mb-6">SKILLS</h3>
+                <ul class="space-y-3 text-sm font-medium">
+                    <li class="flex items-center gap-3">
+                        <span class="text-red-500">+</span>
+                        <span>Generative AI</span>
+                    </li>
+                    <li class="flex items-center gap-3">
+                        <span class="text-red-500">+</span>
+                        <span>Motion Graphics</span>
+                    </li>
+                    <li class="flex items-center gap-3">
+                        <span class="text-red-500">+</span>
+                        <span>3D Modeling</span>
+                    </li>
+                    <!-- Web Interaction 삭제됨 -->
+                    <li class="flex items-center gap-3">
+                        <span class="text-red-500">+</span>
+                        <span>UI/UX Design</span>
+                    </li>
+                    <li class="flex items-center gap-3">
+                        <span class="text-red-500">+</span>
+                        <span>Brand Identity</span>
+                    </li>
+                </ul>
+            </div>
+
+            <div>
+                <h3 class="text-2xl font-bold mb-6">TOOLS</h3>
+                <ul class="space-y-3 text-sm font-medium">
+                    <li class="flex items-center gap-3">
+                        <span class="text-red-500">+</span>
+                        <span>Stable Diffusion</span>
+                    </li>
+                    <li class="flex items-center gap-3">
+                        <span class="text-red-500">+</span>
+                        <span>TouchDesigner</span>
+                    </li>
+                    <li class="flex items-center gap-3">
+                        <span class="text-red-500">+</span>
+                        <span>After Effects</span>
+                    </li>
+                    <li class="flex items-center gap-3">
+                        <span class="text-red-500">+</span>
+                        <!-- React 삭제됨 -->
+                        <span>Three.js</span>
+                    </li>
+                    <li class="flex items-center gap-3">
+                        <span class="text-red-500">+</span>
+                        <span>Figma</span>
+                    </li>
+                    <li class="flex items-center gap-3">
+                        <span class="text-red-500">+</span>
+                        <span>Adobe Creative Suite</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 연락처 -->
+        <div class="border-t border-white/10 pt-8">
+            <h3 class="text-2xl font-bold mb-6">CONTACT</h3>
+            <div class="space-y-4">
+                <a href="mailto:nayeon066@kookmin.ac.kr" class="block text-lg font-bold hover:text-red-500 transition-colors cursor-target">
+                    nayeon066@kookmin.ac.kr
+                </a>
+                <div class="flex gap-6 font-medium">
+                    <a href="https://www.instagram.com/uninsomnia_?igsh=MTRiOHh4ZjRxcGdwcw%3D%3D&utm_source=qr" target="_blank" class="hover:text-red-500 transition-colors cursor-target">INSTAGRAM</a>
+                    <a href="https://www.linkedin.com/in/%EC%9D%B4%EB%82%98%EC%97%B0-%ED%95%99%EB%B6%80%EC%83%9D-ai%EB%94%94%EC%9E%90%EC%9D%B8%ED%95%99%EA%B3%BC-%E2%80%8D-529983393" target="_blank" class="hover:text-red-500 transition-colors cursor-target">LINKEDIN</a>
+                    <a href="#" class="hover:text-red-500 transition-colors cursor-target">BEHANCE</a>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        lucide.createIcons();
+        gsap.registerPlugin(ScrollTrigger);
+
+        // 커서 로직
+        const cursor = document.getElementById('cursor');
+        const targets = document.querySelectorAll('.cursor-target');
+        let mouseX = 0, mouseY = 0;
+        let cursorX = 0, cursorY = 0;
+        let hoverCount = 0; 
+
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+        });
+
+        function animateCursor() {
+            cursorX += (mouseX - cursorX) * 0.15;
+            cursorY += (mouseY - cursorY) * 0.15;
+            
+            cursor.style.left = cursorX + 'px';
+            cursor.style.top = cursorY + 'px';
+            
+            requestAnimationFrame(animateCursor);
+        }
+        animateCursor();
+
+        targets.forEach(target => {
+            target.addEventListener('mouseenter', () => {
+                hoverCount++;
+                if (hoverCount > 0) {
+                    cursor.classList.add('hovered');
+                }
+            });
+            target.addEventListener('mouseleave', () => {
+                hoverCount--;
+                if (hoverCount <= 0) {
+                    hoverCount = 0; 
+                    cursor.classList.remove('hovered');
+                }
+            });
+        });
+
+        // 메뉴 숨기기/보이기
+        const mainNav = document.getElementById('main-nav');
+        const navToggle = document.getElementById('nav-toggle');
+        let navHidden = false;
+
+        navToggle.addEventListener('click', () => {
+            navHidden = !navHidden;
+            if (navHidden) {
+                mainNav.classList.add('hidden');
+                navToggle.innerHTML = '<i data-lucide="x" class="w-6 h-6 text-white"></i>';
+            } else {
+                mainNav.classList.remove('hidden');
+                navToggle.innerHTML = '<i data-lucide="menu" class="w-6 h-6 text-white"></i>';
+            }
+            lucide.createIcons();
+        });
+
+        // 페이드인 애니메이션
+        gsap.utils.toArray('main > *').forEach((section, index) => {
+            gsap.from(section, {
+                opacity: 0,
+                y: 30,
+                duration: 0.8,
+                delay: index * 0.1,
+                scrollTrigger: {
+                    trigger: section,
+                    start: 'top 80%',
+                    toggleActions: 'play none none none'
+                }
+            });
+        });
+    </script>
+</body>
+</html>
+</html>

@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neural Dreams - LEE NAYEON</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- GSAP & ScrollTrigger -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    
+    <!-- 폰트: Pretendard -->
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+    
+    <style>
+        body {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+            background-color: #050505;
+            color: #ffffff;
+            cursor: none;
+            overflow-x: hidden;
+        }
+
+        /* 커스텀 커서 - 별 모양 */
+        #cursor {
+            position: fixed;
+            top: 0; left: 0;
+            width: 24px; height: 24px;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            mix-blend-mode: exclusion;
+            transition: width 0.3s cubic-bezier(0.23, 1, 0.32, 1), height 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        
+        /* 별 모양 만들기 */
+        #cursor::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100%;
+            height: 100%;
+            background: #ff0000;
+            clip-path: polygon(
+                50% 0%, 
+                61% 35%, 
+                98% 35%, 
+                68% 57%, 
+                79% 91%, 
+                50% 70%, 
+                21% 91%, 
+                32% 57%, 
+                2% 35%, 
+                39% 35%
+            );
+            transition: background 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        
+        #cursor.hovered {
+            width: 80px;
+            height: 80px;
+        }
+        #cursor.hovered::before {
+            background: #ffffff;
+        }
+
+        /* 상단바 네비게이션 */
+        .top-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            background: rgba(5, 5, 5, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .back-button {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.875rem;
+            color: white;
+            transition: color 0.3s;
+        }
+        .back-button:hover {
+            color: #ff0000;
+        }
+
+        .project-nav {
+            display: flex;
+            gap: 1rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            opacity: 0.6;
+        }
+
+        /* 메인 콘텐츠 */
+        .main-content {
+            margin-top: 80px;
+        }
+
+        /* 히어로 이미지 */
+        .hero-image {
+            width: 100%;
+            height: 80vh;
+            object-fit: cover;
+        }
+
+        /* 프로젝트 정보 */
+        .project-info {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 4rem 2rem;
+        }
+
+        .project-title {
+            font-size: clamp(3rem, 8vw, 8rem);
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: -0.02em;
+            line-height: 1;
+            margin-bottom: 2rem;
+        }
+
+        .project-meta {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+            margin-bottom: 4rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .meta-item {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.875rem;
+        }
+        .meta-label {
+            color: #ff0000;
+            margin-bottom: 0.5rem;
+        }
+
+        .project-description {
+            font-size: 1.25rem;
+            line-height: 1.8;
+            opacity: 0.9;
+            max-width: 800px;
+        }
+
+        /* 이미지 갤러리 */
+        .image-gallery {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .gallery-item {
+            width: 100%;
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: auto;
+            object-fit: cover;
+            transition: transform 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        .gallery-item:hover img {
+            transform: scale(1.02);
+        }
+
+        ::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body class="selection:bg-red-600 selection:text-white">
+
+    <div id="cursor" class="hidden md:block"></div>
+
+    <!-- 상단바 네비게이션 -->
+    <nav class="top-bar">
+        <a href="work.html" class="back-button cursor-target">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            <span>BACK TO WORK</span>
+        </a>
+        <div class="project-nav">
+            <span>PREV</span>
+            <span>|</span>
+            <span>NEXT</span>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <!-- 히어로 이미지 -->
+        <img src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=2560" alt="Neural Dreams" class="hero-image">
+
+        <!-- 프로젝트 정보 -->
+        <section class="project-info">
+            <h1 class="project-title">Neural Dreams</h1>
+            
+            <div class="project-meta">
+                <div class="meta-item">
+                    <div class="meta-label">CATEGORY</div>
+                    <div>Film / Motion</div>
+                </div>
+                <div class="meta-item">
+                    <div class="meta-label">YEAR</div>
+                    <div>2024</div>
+                </div>
+                <div class="meta-item">
+                    <div class="meta-label">CLIENT</div>
+                    <div>Independent</div>
+                </div>
+                <div class="meta-item">
+                    <div class="meta-label">ROLE</div>
+                    <div>Director, Designer</div>
+                </div>
+            </div>
+
+            <div class="project-description">
+                <p>
+                    AI와 인간의 꿈이 만나는 시네마틱 경험. 생성형 AI를 활용하여 무의식의 이미지를 시각화하고, 
+                    감성과 기술의 경계를 탐구하는 실험적 영상 작품입니다.
+                </p>
+                <p class="mt-6">
+                    이 프로젝트는 단순한 프롬프팅을 넘어, 일상의 서사를 시각적 경험으로 전환하는 과정을 보여줍니다. 
+                    각 프레임은 데이터와 감정 사이의 균열을 탐구하며, 새로운 시각 언어를 만들어갑니다.
+                </p>
+            </div>
+        </section>
+
+        <!-- 이미지 갤러리 -->
+        <section class="image-gallery">
+            <div class="gallery-item">
+                <img src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=2000" alt="Gallery 1">
+            </div>
+            <div class="gallery-item">
+                <img src="https://images.unsplash.com/photo-1633167606207-d840b5070fc2?q=80&w=2000" alt="Gallery 2">
+            </div>
+            <div class="gallery-item">
+                <img src="https://images.unsplash.com/photo-1550751827-4bd374c3f58b?q=80&w=2000" alt="Gallery 3">
+            </div>
+        </section>
+    </main>
+
+    <script>
+        lucide.createIcons();
+        gsap.registerPlugin(ScrollTrigger);
+
+        // 커서 로직 - 안정적인 hover 상태 관리
+        const cursor = document.getElementById('cursor');
+        const targets = document.querySelectorAll('.cursor-target');
+        let mouseX = 0, mouseY = 0;
+        let cursorX = 0, cursorY = 0;
+        let hoverCount = 0; // hover 상태 카운터
+
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+        });
+
+        function animateCursor() {
+            cursorX += (mouseX - cursorX) * 0.15;
+            cursorY += (mouseY - cursorY) * 0.15;
+            
+            cursor.style.left = cursorX + 'px';
+            cursor.style.top = cursorY + 'px';
+            
+            requestAnimationFrame(animateCursor);
+        }
+        animateCursor();
+
+        // hover 상태를 카운터로 관리하여 안정적으로 유지
+        targets.forEach(target => {
+            target.addEventListener('mouseenter', () => {
+                hoverCount++;
+                if (hoverCount > 0) {
+                    cursor.classList.add('hovered');
+                }
+            });
+            target.addEventListener('mouseleave', () => {
+                hoverCount--;
+                if (hoverCount <= 0) {
+                    hoverCount = 0; // 음수 방지
+                    cursor.classList.remove('hovered');
+                }
+            });
+        });
+
+        // 스크롤 애니메이션
+        gsap.utils.toArray('.gallery-item').forEach((item, index) => {
+            gsap.from(item, {
+                opacity: 0,
+                y: 50,
+                duration: 1,
+                scrollTrigger: {
+                    trigger: item,
+                    start: 'top 80%',
+                    toggleActions: 'play none none none'
+                },
+                delay: index * 0.1
+            });
+        });
+    </script>
+</body>
+</html>
+
